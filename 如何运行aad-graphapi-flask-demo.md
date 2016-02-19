@@ -7,8 +7,8 @@ aad-graphapi-flask-demo是一个基于python flask的简单的web应用程序，
     2. 生成 **密钥** 并记录下密钥值（保存设置后会显示密钥，在离开页面后无法再次获取密钥值）
     3. 配置 **应用程序ID URI** 值为Directory中经验证的域名（e.g.：https://\<your_tenant\>.partner.onmschina.cn）
     4. 选择应用程序为**多租户**的
-    5. 添加应用程序需要请求的其他应用的权限：Graph API对应**Windows Azure Active Directory**，在**委托的权限**中添加请求权限：Enable sign-on and read users' profiles (preview)以及Access your organization's directory (preview)，两项权限分别对应个人用户信息以及租户相关信息获取（**应用程序权限**和**委托权限**的区别见**参考文档**）
-    6. 保存配置，效果如下
+    5. 添加应用程序需要请求的其他应用的权限：Graph API对应**Windows Azure Active Directory**，在**委托的权限**中添加请求权限：Enable sign-on and read users' profiles (preview)以及Access your organization's directory (preview)，两项权限分别对应个人用户信息以及租户相关信息获取（**应用程序权限**和**委托权限**的区别见参考文档）
+    6. 保存配置
 ![](https://github.com/frankyao47/aad-graphapi-flask-demo/blob/master/pic%2Fapp_config.png)
 
 ### 2. 配置aad-graphapi-flask-demo应用程序
@@ -30,13 +30,27 @@ aad-graphapi-flask-demo是一个基于python flask的简单的web应用程序，
 ![](https://github.com/frankyao47/aad-graphapi-flask-demo/blob/master/pic%2Fapp_azure_auth.png)
         4. 授权成功，浏览器跳转回主页
         5. 租户用户点击**login**登录（注意：在当前应用配置下，只有在租户管理员授权成功后，租户用户才可以登录应用程序，例外：当应用程序只请求Enable sign-on and read users' profiles (preview)的权限时，普通用户可以跳过管理员直接授权，因为该权限请求的内容只和用户自身相关）
-3. 调用Graph API接口
+3. 应用程序调用Graph API接口（全部接口信息见参考文档2）
     1. 个人信息显示：登录成功后，浏览器跳转至应用程序主页：http://localhost:5000/user/me，应用程序后台会请求Graph API返回个人信息（需要Enable sign-on and read users' profiles (preview)授权）
     2. 租户所有用户信息显示：用户点击**All_users**链接，浏览器跳转至http://localhost:5000/user/me，应用程序后台会调用Graph API请求获取租户所有用户信息（需要Access your organization's directory review)授权）
     
 
-### 4. Oauth授权访问流介绍
-1. [授权代码授予流图](https://msdn.microsoft.com/zh-CN/library/azure/dn645542.aspx)中介绍了应用程序如何通过授权访问相应资源（Graph API）的流程
+### 4. Azure AD Oauth授权访问
+1. Azure AD Oauth授权访问流介绍（见参考文档1）
+![](https://i-msdn.sec.s-msft.com/dynimg/IC758197.jpeg)
+
+    1. 客户端应用程序通过将用户代理重定向到 Azure AD 授权终结点来启动流。用户进行身份验证并予以许可（如果需要许可）
+    2. Azure AD 授权终结点使用授权代码将用户代理重定向回客户端应用程序。 用户代理将授权代码返回到客户端应用程序的重定向 URI
+    3. 客户端应用程序从 Azure AD 令牌颁发终结点请求访问令牌。 它将提供授权代码来证明已获得用户许可
+    4. Azure AD 令牌颁发终结点返回访问令牌和刷新令牌。 刷新令牌可用于请求其他访问令牌
+    5. 客户端应用程序使用访问令牌通过 Web API 进行身份验证
+    6. 在对客户端应用程序进行身份验证后，Web API 将返回请求的数据
+2. 注意事项
+    1. 对于多租户web应用程序而言，无论是请求授权还是请求访问令牌的URL都应该是租户无关的
+        * 请求授权URL：https://login.chinacloudapi.cn/common/oauth2/authorize
+        * 请求访问令牌URL：https://login.chinacloudapi.cn/common/oauth2/token
+
+
 
 
 
